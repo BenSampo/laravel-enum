@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## 6.14.2
+
+### Fixed
+
+- Keep appending `->value` to a nullable string or enum on the left of `??` in `ToNativeUsagesRector` instead of dropping it or using `?->`
+
 ## 6.14.1
 
 ### Fixed
