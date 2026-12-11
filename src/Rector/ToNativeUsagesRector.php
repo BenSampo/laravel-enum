@@ -52,6 +52,7 @@ use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\Stmt\Switch_;
 use PhpParser\Node\VariadicPlaceholder;
 use PHPStan\Type\ObjectType;
+use PHPStan\Type\TypeCombinator;
 use PHPStan\Node\Expr\AlwaysRememberedExpr;
 use Rector\StaticTypeMapper\ValueObject\Type\FullyQualifiedObjectType;
 use Symplify\RuleDocGenerator\ValueObject\CodeSample\ConfiguredCodeSample;
@@ -879,7 +880,7 @@ CODE_SAMPLE,
         return $this->inConfiguredClasses($expr);
     }
 
-    protected function convertToValueFetch(?Expr $expr): ?Expr
+    protected function convertToValueFetch(?Expr $expr, bool $allowNullsafe = true): ?Expr
     {
         if (! $expr) {
             return null;
@@ -891,7 +892,7 @@ CODE_SAMPLE,
         }
 
         if ($this->inConfiguredClasses($expr)) {
-            return $this->createValueFetch($expr, $this->nodeTypeResolver->isNullableType($expr));
+            return $this->createValueFetch($expr, $allowNullsafe && $this->nodeTypeResolver->isNullableType($expr));
         }
 
         return null;
@@ -953,15 +954,14 @@ CODE_SAMPLE,
         $right = $binaryOp->right;
 
         if ($binaryOp instanceof Coalesce) {
-            // ->isString()->yes() could be string or string|null, but since it is one the left side of ?? we assume the latter
-            if ($this->getType($left)->isString()->yes() && ! $this->willBeEnumInstance($left)) {
+            if (TypeCombinator::removeNull($this->getType($left))->isString()->yes() && ! $this->willBeEnumInstance($left)) {
                 $convertedRight = $this->convertToValueFetch($right);
                 if ($convertedRight) {
                     return new Coalesce($left, $convertedRight, $binaryOp->getAttributes());
                 }
             }
             if ($this->getType($right)->isString()->yes() && ! $this->willBeEnumInstance($right)) {
-                $convertedLeft = $this->convertToValueFetch($left);
+                $convertedLeft = $this->convertToValueFetch($left, false);
                 if ($convertedLeft) {
                     return new Coalesce($convertedLeft, $right, $binaryOp->getAttributes());
                 }
