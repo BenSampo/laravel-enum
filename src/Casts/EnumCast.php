@@ -4,6 +4,7 @@ namespace BenSampo\Enum\Casts;
 
 use BenSampo\Enum\Enum;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * @implements CastsAttributes<Enum|null, mixed>
@@ -18,6 +19,7 @@ class EnumCast implements CastsAttributes
     /**
      * @template TValue
      *
+     * @param  Model $model
      * @param  TValue $value
      * @param  array<string, mixed> $attributes
      *
@@ -29,6 +31,7 @@ class EnumCast implements CastsAttributes
     }
 
     /**
+     * @param  Model $model
      * @param  array<string, mixed> $attributes
      *
      * @return array<string, mixed>
