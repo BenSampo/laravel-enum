@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+
+- Return `false` from `Enum::hasValue()` with `$strict = false` (and thus fail the `EnumValue` rule without strict type checking) for arrays and objects that cannot be cast to string, instead of raising an error
+
 ## 6.14.2
 
 ### Fixed
