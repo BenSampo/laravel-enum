@@ -464,6 +464,10 @@ abstract class Enum implements EnumContract, Castable, Arrayable, \JsonSerializa
             return in_array($value, $validValues, true);
         }
 
+        if (is_array($value) || (is_object($value) && ! $value instanceof \Stringable)) {
+            return false;
+        }
+
         return in_array((string) $value, array_map('strval', $validValues), true);
     }
 

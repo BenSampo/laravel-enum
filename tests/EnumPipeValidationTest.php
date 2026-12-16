@@ -31,6 +31,15 @@ final class EnumPipeValidationTest extends ApplicationTestCase
         $this->assertTrue($validator->passes());
     }
 
+    public function testFailsValidationForArrayInputWithoutStrictTypeChecking(): void
+    {
+        $validator = Validator::make(['type' => [1]], [
+            'type' => 'enum_value:' . UserType::class . ',false',
+        ]);
+
+        $this->assertFalse($validator->passes());
+    }
+
     public function testCanValidateKeyUsingPipeValidation(): void
     {
         $validator = Validator::make(['type' => UserType::getKey(UserType::Administrator)], [

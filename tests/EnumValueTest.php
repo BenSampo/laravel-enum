@@ -84,6 +84,14 @@ final class EnumValueTest extends TestCase
         $this->assertFalse($fails2);
     }
 
+    public function testFailsWithoutStrictTypeCheckingForValuesThatCannotBeCastToString(): void
+    {
+        $rule = new EnumValue(UserType::class, false);
+
+        $this->assertFalse($rule->passes('', [3]));
+        $this->assertFalse($rule->passes('', new \stdClass()));
+    }
+
     public function testAnExceptionIsThrownIfAnNonExistingClassIsPassed(): void
     {
         $this->expectException(\InvalidArgumentException::class);
